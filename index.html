@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Stake Calculator</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    background: #0f172a;
+    font-family: 'Inter', sans-serif;
+    color: #e5e7eb;
+  }
+
+  /* MOBILE FIRST */
+  .container {
+    padding: 16px;
+  }
+
+  .card {
+    width: 100%;
+    background: linear-gradient(145deg, #111827, #020617);
+    padding: 20px;
+    border-radius: 16px;
+    border: 1px solid rgba(250, 204, 21, 0.1);
+  }
+
+  h2 {
+    font-size: 20px;
+    margin-bottom: 20px;
+    color: #facc15;
+  }
+
+  .field {
+    margin-bottom: 18px;
+  }
+
+  label {
+    font-size: 12px;
+    color: #9ca3af;
+    margin-bottom: 6px;
+    display: block;
+  }
+
+  .input-group {
+    display: flex;
+    align-items: center;
+    background: #020617;
+    border-radius: 10px;
+    padding: 10px;
+    border: 1px solid #1f2937;
+  }
+
+  .prefix {
+    color: #facc15;
+    margin-right: 6px;
+    font-weight: 600;
+  }
+
+  input[type="number"] {
+    background: transparent;
+    border: none;
+    color: white;
+    width: 100%;
+    font-size: 16px;
+    outline: none;
+  }
+
+  /* TOUCH FRIENDLY SLIDER */
+  input[type="range"] {
+    width: 100%;
+    margin-top: 10px;
+    height: 6px;
+    border-radius: 5px;
+    background: #1f2937;
+    appearance: none;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    appearance: none;
+    width: 22px;
+    height: 22px;
+    background: #facc15;
+    border-radius: 50%;
+    cursor: pointer;
+    box-shadow: 0 0 12px rgba(250,204,21,0.9);
+  }
+
+  .summary {
+    margin-top: 15px;
+    font-size: 13px;
+    color: #9ca3af;
+  }
+
+  .highlight {
+    color: #22c55e;
+    font-weight: 600;
+  }
+
+  /* TABLET */
+  @media (min-width: 640px) {
+    .container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .card {
+      max-width: 420px;
+      padding: 25px;
+      border-radius: 18px;
+    }
+
+    h2 {
+      font-size: 22px;
+    }
+  }
+
+  /* DESKTOP */
+  @media (min-width: 1024px) {
+    .card {
+      max-width: 460px;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+    }
+
+    h2 {
+      font-size: 24px;
+    }
+  }
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <div class="card">
+    <h2>💰 Stake Calculator</h2>
+
+    <div class="field">
+      <label>Percentage (%)</label>
+      <div class="input-group">
+        <input type="number" id="percentage" value="5" step="0.1">
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Account Size</label>
+      <div class="input-group">
+        <span class="prefix">$</span>
+        <input type="number" id="account" min="7" max="100" step="0.1">
+      </div>
+      <input type="range" id="accountSlider" min="7" max="100" step="0.1">
+    </div>
+
+    <div class="field">
+      <label>Stake</label>
+      <div class="input-group">
+        <span class="prefix">$</span>
+        <input type="number" id="stake" min="0.35" max="10" step="0.01">
+      </div>
+      <input type="range" id="stakeSlider" min="0.35" max="10" step="0.01">
+    </div>
+
+    <div class="summary">
+      Risk per trade: <span class="highlight" id="riskDisplay">--</span>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const percentage = document.getElementById('percentage');
+
+const account = document.getElementById('account');
+const accountSlider = document.getElementById('accountSlider');
+
+const stake = document.getElementById('stake');
+const stakeSlider = document.getElementById('stakeSlider');
+
+const riskDisplay = document.getElementById('riskDisplay');
+
+function clamp(value, min, max) {
+  return Math.min(Math.max(value, min), max);
+}
+
+function updateFromAccount() {
+  let acc = parseFloat(account.value);
+  let pct = parseFloat(percentage.value);
+
+  if (!acc || !pct) return;
+
+  let st = clamp((pct / 100) * acc, 0.35, 10);
+
+  stake.value = st.toFixed(2);
+  stakeSlider.value = st;
+
+  riskDisplay.innerText = `$${st.toFixed(2)} (${pct}%)`;
+}
+
+function updateFromStake() {
+  let st = parseFloat(stake.value);
+  let pct = parseFloat(percentage.value);
+
+  if (!st || !pct) return;
+
+  let acc = clamp(st / (pct / 100), 7, 100);
+
+  account.value = acc.toFixed(2);
+  accountSlider.value = acc;
+
+  riskDisplay.innerText = `$${st.toFixed(2)} (${pct}%)`;
+}
+
+account.addEventListener('input', () => {
+  accountSlider.value = account.value;
+  updateFromAccount();
+});
+
+accountSlider.addEventListener('input', () => {
+  account.value = accountSlider.value;
+  updateFromAccount();
+});
+
+stake.addEventListener('input', () => {
+  stakeSlider.value = stake.value;
+  updateFromStake();
+});
+
+stakeSlider.addEventListener('input', () => {
+  stake.value = stakeSlider.value;
+  updateFromStake();
+});
+
+percentage.addEventListener('input', () => {
+  updateFromAccount();
+});
+
+// init
+account.value = 50;
+accountSlider.value = 50;
+updateFromAccount();
+</script>
+
+</body>
+</html>
